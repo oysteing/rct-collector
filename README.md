@@ -29,7 +29,10 @@ Notes:
 
 ## Docker Compose
 
-Add to your compose file (set `RCT_PG_PASSWORD` in an `.env` file next to it):
+Add to your compose file (set `RCT_PG_PASSWORD` in an `.env` file next to it). The password goes unescaped into the DSN
+URL, so use only URL-safe characters, e.g. `openssl rand -hex 24`. Postgres only reads its user,
+database and password variables when the data volume is first created; to change them later,
+alter the role in Postgres or recreate the volume.
 
 ```yaml
 services:
@@ -78,7 +81,7 @@ Wants=network-online.target
 [Service]
 Type=oneshot
 WorkingDirectory=/path/to/compose-dir
-ExecStart=/usr/bin/docker compose run --rm rct-collector
+ExecStart=/usr/bin/docker compose run --rm -T rct-collector
 TimeoutStartSec=1h
 ```
 
@@ -96,6 +99,13 @@ Persistent=true
 [Install]
 WantedBy=timers.target
 ```
+
+- `-T` is needed because systemd provides no TTY.
+- Find the docker path with `which docker`. With Docker installed as a **snap** it is
+  `/snap/bin/docker`, and the unit should say `After=snap.docker.dockerd.service` instead of
+  `docker.service`. The snap can only read compose files below your home directory.
+- A request is retried up to 10 times, so the sync normally exits 0. It exits 1 if a series
+  still fails; the next run resumes from the last stored entry.
 
 Enable with `systemctl daemon-reload && systemctl enable --now rct-collector.timer`; check with
 `systemctl list-timers rct-collector.timer` and `journalctl -u rct-collector`. A failed run is
