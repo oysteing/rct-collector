@@ -17,7 +17,7 @@ import (
 type Options struct {
 	DialTimeout    time.Duration // default 5s
 	RequestTimeout time.Duration // per attempt, default 5s
-	Attempts       int           // per request, default 5
+	Attempts       int           // per request, default 10
 }
 
 func (o Options) withDefaults() Options {
@@ -28,7 +28,7 @@ func (o Options) withDefaults() Options {
 		o.RequestTimeout = 5 * time.Second
 	}
 	if o.Attempts == 0 {
-		o.Attempts = 5
+		o.Attempts = 10
 	}
 	return o
 }
