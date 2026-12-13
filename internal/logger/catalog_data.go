@@ -1,0 +1,31 @@
+package logger
+
+// catalog lists the logger.<resolution>_<quantity>_log_ts OIDs we collect.
+var catalog = []Series{
+	{Resolution: Minutes, Quantity: "eload", OID: 0xA7C708EB},
+	{Resolution: Minutes, Quantity: "egrid_load", OID: 0x9247DB99},
+	{Resolution: Minutes, Quantity: "egrid_feed", OID: 0xA60082A9},
+	{Resolution: Minutes, Quantity: "soc", OID: 0x5293B668},
+	{Resolution: Minutes, Quantity: "ebat", OID: 0xCBDAD315},
+	{Resolution: Minutes, Quantity: "ea", OID: 0x50B441C1},
+	{Resolution: Minutes, Quantity: "eb", OID: 0x1D49380A},
+	{Resolution: Minutes, Quantity: "eac", OID: 0x669D02FE},
+	{Resolution: Day, Quantity: "eload", OID: 0xCA6D6472},
+	{Resolution: Day, Quantity: "egrid_load", OID: 0x05C7CFB1},
+	{Resolution: Day, Quantity: "egrid_feed", OID: 0xB20D1AD6},
+	{Resolution: Day, Quantity: "eac", OID: 0xE04C3900},
+	{Resolution: Day, Quantity: "ea", OID: 0xFCF4E78D},
+	{Resolution: Day, Quantity: "eb", OID: 0x0DF164DE},
+	{Resolution: Month, Quantity: "eload", OID: 0x431509D1},
+	{Resolution: Month, Quantity: "egrid_load", OID: 0x5D34D09D},
+	{Resolution: Month, Quantity: "egrid_feed", OID: 0x921997EE},
+	{Resolution: Month, Quantity: "eac", OID: 0xF28341E2},
+	{Resolution: Month, Quantity: "ea", OID: 0x2F0A6B15},
+	{Resolution: Month, Quantity: "eb", OID: 0x6B5A56C2},
+	{Resolution: Year, Quantity: "eload", OID: 0xE5FBCC6F},
+	{Resolution: Year, Quantity: "egrid_load", OID: 0xC55EF32E},
+	{Resolution: Year, Quantity: "egrid_feed", OID: 0x19B814F2},
+	{Resolution: Year, Quantity: "eac", OID: 0x70BD7C46},
+	{Resolution: Year, Quantity: "ea", OID: 0x4C14CC7C},
+	{Resolution: Year, Quantity: "eb", OID: 0x34ECA9CA},
+}
