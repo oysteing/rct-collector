@@ -1,11 +1,11 @@
 {
   "uid": "rct-energy-history",
-  "title": "RCT energy history",
+  "title": "Solar energy history",
   "tags": [
     "rct",
     "energy"
   ],
-  "description": "Long-term energy history from the RCT Power inverter (PostgreSQL, collected by rct-collector).",
+  "description": "Long-term solar energy history from the RCT Power inverter (PostgreSQL, collected by rct-collector).",
   "schemaVersion": 41,
   "version": 1,
   "editable": true,
