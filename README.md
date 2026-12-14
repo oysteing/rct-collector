@@ -113,7 +113,7 @@ harmless: the next run resumes from the last stored entry per series.
 
 ## Grafana dashboard
 
-`grafana/rct-energy-history.json` is a dashboard for Grafana 13 (written for v13.4) with
+`grafana/solar-energy-history.json` is a dashboard for Grafana 13 (written for v13.4) with
 summary figures, daily, monthly and yearly energy, year-over-year comparison, PV string yield
 and a collector health panel. It needs a PostgreSQL datasource pointing at the `rct` database
 (host `postgres`, port 5432 if Grafana is on the same Compose network; a read-only role is

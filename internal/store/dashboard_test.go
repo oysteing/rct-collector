@@ -24,7 +24,7 @@ type dashboard struct {
 // with the time macros replaced, and checks that the queries run and return rows.
 func TestDashboardQueriesRun(t *testing.T) {
 	ctx := context.Background()
-	raw, err := os.ReadFile("../../grafana/rct-energy-history.json")
+	raw, err := os.ReadFile("../../grafana/solar-energy-history.json")
 	if err != nil {
 		t.Fatal(err)
 	}
