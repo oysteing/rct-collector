@@ -111,6 +111,16 @@ Enable with `systemctl daemon-reload && systemctl enable --now rct-collector.tim
 `systemctl list-timers rct-collector.timer` and `journalctl -u rct-collector`. A failed run is
 harmless: the next run resumes from the last stored entry per series.
 
+## Grafana dashboard
+
+`grafana/rct-energy-history.json` is a dashboard for Grafana 13 (written for v13.4) with
+summary figures, daily, monthly and yearly energy, year-over-year comparison, PV string yield
+and a collector health panel. It needs a PostgreSQL datasource pointing at the `rct` database
+(host `postgres`, port 5432 if Grafana is on the same Compose network; a read-only role is
+advisable). Import it under Dashboards > New > Import and pick that datasource when asked. The
+queries use only the views `energy_daily`, `energy_monthly` and `energy_yearly` and the table
+`history`; `go test ./internal/store` runs every query against a real PostgreSQL.
+
 ## Backup
 
 ```sh
