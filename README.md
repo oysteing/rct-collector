@@ -121,6 +121,24 @@ advisable). Import it under Dashboards > New > Import and pick that datasource w
 queries use only the views `energy_daily`, `energy_monthly` and `energy_yearly` and the table
 `history`; `go test ./internal/store` runs every query against a real PostgreSQL.
 
+### Read-only user for Grafana
+
+Create it once, as the Postgres superuser or the `rct` owner (the tables and views exist after
+the first sync). Use a URL-safe password if you also put it in a DSN.
+
+```sh
+docker compose exec postgres psql -U rct -d rct <<'SQL'
+CREATE ROLE grafana LOGIN PASSWORD 'change-me';
+GRANT CONNECT ON DATABASE rct TO grafana;
+GRANT USAGE ON SCHEMA public TO grafana;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO grafana;  -- history and the views
+ALTER DEFAULT PRIVILEGES FOR ROLE rct IN SCHEMA public GRANT SELECT ON TABLES TO grafana;
+SQL
+```
+
+The default-privileges line covers views the collector adds in later versions. Use the user
+`grafana` in the Grafana datasource, with TLS mode `disable` on the internal Compose network.
+
 ## Backup
 
 ```sh
