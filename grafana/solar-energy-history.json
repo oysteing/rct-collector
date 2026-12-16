@@ -406,7 +406,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT to_char(year, 'YYYY') AS year, (pv_a_wh + pv_b_wh)/1000 AS \"PV production\", load_wh/1000 AS \"Consumption\" FROM energy_yearly ORDER BY 1"
+          "rawSql": "SELECT to_char(year, 'YYYY') || CASE WHEN year = (SELECT min(year) FROM energy_yearly) OR year = date_trunc('year', now())::date THEN ' (partial)' ELSE '' END AS year, (pv_a_wh + pv_b_wh)/1000 AS \"PV production\", load_wh/1000 AS \"Consumption\" FROM energy_yearly ORDER BY 1"
         }
       ],
       "options": {
@@ -497,7 +497,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT to_char(year, 'YYYY') AS year, grid_load_wh/1000 AS \"Grid import\", grid_feed_wh/1000 AS \"Feed-in\" FROM energy_yearly ORDER BY 1"
+          "rawSql": "SELECT to_char(year, 'YYYY') || CASE WHEN year = (SELECT min(year) FROM energy_yearly) OR year = date_trunc('year', now())::date THEN ' (partial)' ELSE '' END AS year, grid_load_wh/1000 AS \"Grid import\", grid_feed_wh/1000 AS \"Feed-in\" FROM energy_yearly ORDER BY 1"
         }
       ],
       "options": {
