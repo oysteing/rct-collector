@@ -1,7 +1,11 @@
-# rct-collector
+# home-energy
 
-Copies the history (`logger.*` series) of an RCT Power inverter into PostgreSQL, for long-term
-storage and dashboards. It connects out to the inverter on TCP 8899, runs once and exits, so it
+Collects home energy data into PostgreSQL for long-term storage and Grafana dashboards. So far
+it has one source, the RCT Power inverter (`home-energy inverter ...`); more are planned (EVCC
+charging sessions, heat pump, battery counters, manual meter readings).
+
+`home-energy inverter sync` copies the history (`logger.*` series) of an RCT Power inverter into
+PostgreSQL. It connects out to the inverter on TCP 8899, runs once and exits, so it
 is meant to be started once a day. It collects no live power values.
 
 Stored series (resolution/quantity): `day`, `month` and `year` for `eload`, `egrid_load`,
@@ -25,7 +29,7 @@ Notes:
 | PostgreSQL DSN | `-dsn` | `RCT_DSN` | required |
 | Minutes backfill limit | `-minutes-horizon` | | `1440h` (60 days) |
 
-`rct-collector probe` fetches series read-only and prints a summary (for diagnostics).
+`home-energy inverter probe` fetches series read-only and prints a summary (for diagnostics).
 
 ## Docker Compose
 
@@ -51,8 +55,8 @@ services:
       interval: 10s
       retries: 5
 
-  rct-collector:
-    build: /path/to/rct-collector          # or an image you have built and tagged
+  home-energy:
+    build: /path/to/home-energy            # or an image you have built and tagged
     profiles: ["manual"]                   # not started by `docker compose up`
     restart: "no"
     depends_on:
@@ -66,11 +70,12 @@ volumes:
   rct-pgdata:
 ```
 
-Run once by hand: `docker compose run --rm rct-collector`.
+Run once by hand: `docker compose run --rm home-energy` (the image's default command is
+`inverter sync`).
 
 ## Daily run with a systemd timer
 
-`/etc/systemd/system/rct-collector.service`:
+`/etc/systemd/system/home-energy-inverter.service`:
 
 ```ini
 [Unit]
@@ -81,11 +86,11 @@ Wants=network-online.target
 [Service]
 Type=oneshot
 WorkingDirectory=/path/to/compose-dir
-ExecStart=/usr/bin/docker compose run --rm -T rct-collector
+ExecStart=/usr/bin/docker compose run --rm -T home-energy
 TimeoutStartSec=1h
 ```
 
-`/etc/systemd/system/rct-collector.timer`:
+`/etc/systemd/system/home-energy-inverter.timer`:
 
 ```ini
 [Unit]
@@ -107,8 +112,8 @@ WantedBy=timers.target
 - A request is retried up to 10 times, so the sync normally exits 0. It exits 1 if a series
   still fails; the next run resumes from the last stored entry.
 
-Enable with `systemctl daemon-reload && systemctl enable --now rct-collector.timer`; check with
-`systemctl list-timers rct-collector.timer` and `journalctl -u rct-collector`. A failed run is
+Enable with `systemctl daemon-reload && systemctl enable --now home-energy-inverter.timer`; check with
+`systemctl list-timers home-energy-inverter.timer` and `journalctl -u home-energy-inverter`. A failed run is
 harmless: the next run resumes from the last stored entry per series.
 
 ## Grafana dashboards

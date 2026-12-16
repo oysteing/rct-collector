@@ -10,7 +10,7 @@ import (
 
 	"github.com/evcc-io/rct"
 
-	"rct-collector/internal/logger"
+	"home-energy/internal/logger"
 )
 
 // Options tune the request behaviour. Zero values select the defaults.

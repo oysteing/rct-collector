@@ -11,7 +11,7 @@ import (
 
 	"github.com/evcc-io/rct"
 
-	"rct-collector/internal/logger"
+	"home-energy/internal/logger"
 )
 
 // fakeInverter answers logger WRITE requests with canned data. drop decides per request whether

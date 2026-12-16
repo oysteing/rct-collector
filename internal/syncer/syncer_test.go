@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"rct-collector/internal/logger"
+	"home-energy/internal/logger"
 )
 
 var installed = time.Date(2025, 10, 15, 0, 0, 0, 0, time.UTC)

@@ -9,7 +9,7 @@ import (
 	"math"
 	"time"
 
-	"rct-collector/internal/logger"
+	"home-energy/internal/logger"
 )
 
 // Fetcher retrieves series entries up to t, oldest first.

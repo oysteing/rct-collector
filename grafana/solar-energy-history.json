@@ -5,7 +5,7 @@
     "rct",
     "energy"
   ],
-  "description": "Long-term solar energy history from the RCT Power inverter (PostgreSQL, collected by rct-collector).",
+  "description": "Long-term solar energy history from the RCT Power inverter (PostgreSQL, collected by home-energy).",
   "schemaVersion": 41,
   "version": 1,
   "editable": true,
@@ -50,7 +50,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "All energy history since the inverter was installed, collected by rct-collector. These panels ignore the time range.\n\n* Months and years are UTC based. The current month and year are partial.\n* PV production is the sum of the two strings (DC)."
+        "content": "All energy history since the inverter was installed, collected by home-energy. These panels ignore the time range.\n\n* Months and years are UTC based. The current month and year are partial.\n* PV production is the sum of the two strings (DC)."
       }
     },
     {

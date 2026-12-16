@@ -10,7 +10,7 @@ import (
 
 	embedded "github.com/fergusstrange/embedded-postgres"
 
-	"rct-collector/internal/logger"
+	"home-energy/internal/logger"
 )
 
 // testDSN returns a database to test against: RCT_TEST_DATABASE_URL if set, otherwise a

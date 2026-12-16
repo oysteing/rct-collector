@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"rct-collector/internal/logger"
+	"home-energy/internal/logger"
 )
 
 type dashboard struct {

@@ -1,4 +1,4 @@
-// Command rct-collector copies the history of an RCT Power inverter into a database.
+// Command home-energy collects home energy data into a PostgreSQL database.
 package main
 
 import (
@@ -11,10 +11,10 @@ import (
 	"strings"
 	"time"
 
-	"rct-collector/internal/inverter"
-	"rct-collector/internal/logger"
-	"rct-collector/internal/store"
-	"rct-collector/internal/syncer"
+	"home-energy/internal/inverter"
+	"home-energy/internal/logger"
+	"home-energy/internal/store"
+	"home-energy/internal/syncer"
 )
 
 func main() {
@@ -26,10 +26,8 @@ func main() {
 
 	var err error
 	switch os.Args[1] {
-	case "probe":
-		err = probe(ctx, os.Args[2:])
-	case "sync":
-		err = runSync(ctx, os.Args[2:])
+	case "inverter":
+		err = runInverter(ctx, os.Args[2:])
 	default:
 		usage()
 	}
@@ -39,8 +37,22 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: rct-collector sync|probe [flags]")
+	fmt.Fprintln(os.Stderr, "usage: home-energy inverter sync|probe [flags]")
 	os.Exit(2)
+}
+
+func runInverter(ctx context.Context, args []string) error {
+	if len(args) < 1 {
+		usage()
+	}
+	switch args[0] {
+	case "probe":
+		return probe(ctx, args[1:])
+	case "sync":
+		return runSync(ctx, args[1:])
+	}
+	usage()
+	return nil
 }
 
 // probe fetches history series read-only and prints a summary. With -loops it repeats the

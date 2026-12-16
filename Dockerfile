@@ -3,9 +3,9 @@ WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
-RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /rct-collector ./cmd/rct-collector
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /home-energy ./cmd/home-energy
 
 FROM gcr.io/distroless/static-debian12:nonroot
-COPY --from=build /rct-collector /rct-collector
-ENTRYPOINT ["/rct-collector"]
-CMD ["sync"]
+COPY --from=build /home-energy /home-energy
+ENTRYPOINT ["/home-energy"]
+CMD ["inverter", "sync"]

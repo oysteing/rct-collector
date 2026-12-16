@@ -1,4 +1,4 @@
-module rct-collector
+module home-energy
 
 go 1.26
 

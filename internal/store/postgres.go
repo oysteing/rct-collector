@@ -12,7 +12,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"rct-collector/internal/logger"
+	"home-energy/internal/logger"
 )
 
 //go:embed schema.sql

@@ -5,7 +5,7 @@
     "rct",
     "energy"
   ],
-  "description": "Recent solar energy from the RCT Power inverter (PostgreSQL, collected by rct-collector).",
+  "description": "Recent solar energy from the RCT Power inverter (PostgreSQL, collected by home-energy).",
   "schemaVersion": 41,
   "version": 1,
   "editable": true,
@@ -50,7 +50,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "Recent energy from the inverter's logger series, collected by rct-collector. The panels follow the dashboard time range.\n\n* **Days are UTC days** (01:00-01:00 local time in winter, 02:00-02:00 in summer), as in the inverter's own day series.\n* PV production is the sum of the two strings (DC). Self-sufficiency = 1 - import / consumption. Self-consumption = 1 - feed-in / PV production; it also counts battery and inverter losses, so it is approximate.\n* The newest complete day is yesterday; today is not in the daily series."
+        "content": "Recent energy from the inverter's logger series, collected by home-energy. The panels follow the dashboard time range.\n\n* **Days are UTC days** (01:00-01:00 local time in winter, 02:00-02:00 in summer), as in the inverter's own day series.\n* PV production is the sum of the two strings (DC). Self-sufficiency = 1 - import / consumption. Self-consumption = 1 - feed-in / PV production; it also counts battery and inverter losses, so it is approximate.\n* The newest complete day is yesterday; today is not in the daily series."
       }
     },
     {
