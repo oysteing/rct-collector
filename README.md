@@ -111,15 +111,22 @@ Enable with `systemctl daemon-reload && systemctl enable --now rct-collector.tim
 `systemctl list-timers rct-collector.timer` and `journalctl -u rct-collector`. A failed run is
 harmless: the next run resumes from the last stored entry per series.
 
-## Grafana dashboard
+## Grafana dashboards
 
-`grafana/solar-energy-history.json` is a dashboard for Grafana 13 (written for v13.4) with
-summary figures, daily, monthly and yearly energy, year-over-year comparison, PV string yield
-and a collector health panel. It needs a PostgreSQL datasource pointing at the `rct` database
-(host `postgres`, port 5432 if Grafana is on the same Compose network; a read-only role is
-advisable). Import it under Dashboards > New > Import and pick that datasource when asked. The
-queries use only the views `energy_daily`, `energy_monthly` and `energy_yearly` and the table
-`history`; `go test ./internal/store` runs every query against a real PostgreSQL.
+Two dashboards for Grafana 13 (written for v13.4) are in `grafana/`:
+
+- `solar-energy.json`, **Solar energy**: the recent view, 7 days by default. It has summary
+  figures (consumption, PV production, import, feed-in, self-sufficiency, self-consumption),
+  daily energy, daily PV string yield and collector health. All panels follow the time range.
+- `solar-energy-history.json`, **Solar energy history**: everything since installation, with
+  monthly and yearly charts, a year-over-year comparison and monthly PV string yield. It
+  ignores the time range.
+
+They need a PostgreSQL datasource pointing at the `rct` database (host `postgres`, port 5432 if
+Grafana is on the same Compose network). Import each under Dashboards > New > Import and pick
+that datasource when asked. The queries use only the views `energy_daily`, `energy_monthly` and
+`energy_yearly` and the table `history`; `go test ./internal/store` runs every query against a
+real PostgreSQL.
 
 ### Read-only user for Grafana
 

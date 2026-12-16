@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -24,13 +25,9 @@ type dashboard struct {
 // with the time macros replaced, and checks that the queries run and return rows.
 func TestDashboardQueriesRun(t *testing.T) {
 	ctx := context.Background()
-	raw, err := os.ReadFile("../../grafana/solar-energy-history.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var d dashboard
-	if err := json.Unmarshal(raw, &d); err != nil {
-		t.Fatal(err)
+	files, err := filepath.Glob("../../grafana/*.json")
+	if err != nil || len(files) < 2 {
+		t.Fatalf("dashboards: %v %v", files, err)
 	}
 
 	st, err := Open(ctx, testDSN(t))
@@ -69,29 +66,39 @@ func TestDashboardQueriesRun(t *testing.T) {
 	macros := strings.NewReplacer(
 		"$__timeFrom()", "'"+now.AddDate(0, 0, -90).Format(time.RFC3339)+"'",
 		"$__timeTo()", "'"+now.Format(time.RFC3339)+"'")
-	queries := 0
-	for _, p := range d.Panels {
-		for _, q := range p.Targets {
-			queries++
-			rows, err := st.pool.Query(ctx, macros.Replace(q.RawSQL))
-			if err != nil {
-				t.Errorf("%s: %v", p.Title, err)
-				continue
-			}
-			n := 0
-			for rows.Next() {
-				n++
-			}
-			if err := rows.Err(); err != nil {
-				t.Errorf("%s: %v", p.Title, err)
-			}
-			rows.Close()
-			if n == 0 {
-				t.Errorf("%s: no rows", p.Title)
+	for _, file := range files {
+		raw, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var d dashboard
+		if err := json.Unmarshal(raw, &d); err != nil {
+			t.Fatal(err)
+		}
+		queries := 0
+		for _, p := range d.Panels {
+			for _, q := range p.Targets {
+				queries++
+				rows, err := st.pool.Query(ctx, macros.Replace(q.RawSQL))
+				if err != nil {
+					t.Errorf("%s: %s: %v", file, p.Title, err)
+					continue
+				}
+				n := 0
+				for rows.Next() {
+					n++
+				}
+				if err := rows.Err(); err != nil {
+					t.Errorf("%s: %s: %v", file, p.Title, err)
+				}
+				rows.Close()
+				if n == 0 {
+					t.Errorf("%s: %s: no rows", file, p.Title)
+				}
 			}
 		}
-	}
-	if queries < 15 {
-		t.Errorf("only %d queries found", queries)
+		if queries < 5 {
+			t.Errorf("%s: only %d queries found", file, queries)
+		}
 	}
 }
