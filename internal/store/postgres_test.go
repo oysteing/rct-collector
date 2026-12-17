@@ -9,6 +9,7 @@ import (
 	"time"
 
 	embedded "github.com/fergusstrange/embedded-postgres"
+	"github.com/jackc/pgx/v5/pgxpool"
 
 	"home-energy/internal/logger"
 )
@@ -89,12 +90,12 @@ func TestPostgres(t *testing.T) {
 	}
 
 	var n int
-	if err := st.pool.QueryRow(ctx, `SELECT count(*) FROM history WHERE resolution='day' AND quantity='eload'`).Scan(&n); err != nil || n != 2 {
+	if err := st.pool.QueryRow(ctx, `SELECT count(*) FROM solar.history WHERE resolution='day' AND quantity='eload'`).Scan(&n); err != nil || n != 2 {
 		t.Fatalf("rows = %d err=%v", n, err)
 	}
 	var date time.Time
 	var loadWh, feedWh float64
-	err = st.pool.QueryRow(ctx, `SELECT day, load_wh, grid_feed_wh FROM energy_daily WHERE day = '2026-12-12'`).Scan(&date, &loadWh, &feedWh)
+	err = st.pool.QueryRow(ctx, `SELECT day, load_wh, grid_feed_wh FROM solar.energy_daily WHERE day = '2026-12-12'`).Scan(&date, &loadWh, &feedWh)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -106,5 +107,55 @@ func TestPostgres(t *testing.T) {
 func TestFloat32ToFloat64(t *testing.T) {
 	if got := float32ToFloat64(24613.271); got != 24613.271 {
 		t.Fatalf("got %v", got)
+	}
+}
+
+// A database from before migrations has history and the views in public; they must move to solar
+// with their data.
+func TestMigrateLegacyPublicLayout(t *testing.T) {
+	ctx := context.Background()
+	dsn := testDSN(t)
+	admin, err := pgxpool.New(ctx, dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer admin.Close()
+	if _, err := admin.Exec(ctx, `CREATE DATABASE legacy`); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := pgxpool.ParseConfig(dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg.ConnConfig.Database = "legacy"
+	pool, err := pgxpool.NewWithConfig(ctx, cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Close()
+
+	_, err = pool.Exec(ctx, `
+		CREATE TABLE history (resolution text NOT NULL, quantity text NOT NULL, ts timestamptz NOT NULL,
+			value double precision NOT NULL, PRIMARY KEY (resolution, quantity, ts));
+		INSERT INTO history VALUES ('day', 'eload', '2026-12-12 23:59:59+00', 100);
+		CREATE VIEW energy_daily AS SELECT (ts AT TIME ZONE 'UTC')::date AS day, max(value) FILTER (WHERE quantity = 'eload') AS load_wh, NULL::float8 AS grid_load_wh, NULL::float8 AS grid_feed_wh, NULL::float8 AS inverter_ac_wh, NULL::float8 AS pv_a_wh, NULL::float8 AS pv_b_wh FROM history GROUP BY 1`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for range 2 { // second run must be a no-op
+		if err := Migrate(ctx, pool); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var n int
+	if err := pool.QueryRow(ctx, `SELECT count(*) FROM solar.history`).Scan(&n); err != nil || n != 1 {
+		t.Fatalf("solar.history rows = %d, err %v", n, err)
+	}
+	if err := pool.QueryRow(ctx, `SELECT count(*) FROM solar.energy_monthly`).Scan(&n); err != nil {
+		t.Fatal(err)
+	}
+	var left *string
+	if err := pool.QueryRow(ctx, `SELECT to_regclass('public.history')::text`).Scan(&left); err != nil || left != nil {
+		t.Fatalf("public.history still exists: %v %v", left, err)
 	}
 }

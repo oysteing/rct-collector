@@ -3,7 +3,6 @@ package store
 
 import (
 	"context"
-	_ "embed"
 	"errors"
 	"fmt"
 	"strconv"
@@ -15,21 +14,18 @@ import (
 	"home-energy/internal/logger"
 )
 
-//go:embed schema.sql
-var schema string
-
-// Postgres stores history in the history table; see schema.sql.
+// Postgres stores history in the solar.history table; see migrations/.
 type Postgres struct{ pool *pgxpool.Pool }
 
-// Open connects to PostgreSQL and applies the schema.
+// Open connects to PostgreSQL and applies pending migrations.
 func Open(ctx context.Context, dsn string) (*Postgres, error) {
 	pool, err := pgxpool.New(ctx, dsn)
 	if err != nil {
 		return nil, err
 	}
-	if _, err := pool.Exec(ctx, schema); err != nil {
+	if err := Migrate(ctx, pool); err != nil {
 		pool.Close()
-		return nil, fmt.Errorf("apply schema: %w", err)
+		return nil, fmt.Errorf("migrate: %w", err)
 	}
 	return &Postgres{pool: pool}, nil
 }
@@ -48,10 +44,10 @@ func (p *Postgres) Upsert(ctx context.Context, s logger.Series, entries []logger
 		values[i] = float32ToFloat64(e.Value)
 	}
 	_, err := p.pool.Exec(ctx, `
-		INSERT INTO history (resolution, quantity, ts, value)
+		INSERT INTO solar.history (resolution, quantity, ts, value)
 		SELECT $1, $2, t, v FROM unnest($3::timestamptz[], $4::float8[]) AS u(t, v)
 		ON CONFLICT (resolution, quantity, ts) DO UPDATE SET value = EXCLUDED.value
-		WHERE history.value IS DISTINCT FROM EXCLUDED.value`,
+		WHERE solar.history.value IS DISTINCT FROM EXCLUDED.value`,
 		string(s.Resolution), s.Quantity, times, values)
 	return err
 }
@@ -60,7 +56,7 @@ func (p *Postgres) Upsert(ctx context.Context, s logger.Series, entries []logger
 func (p *Postgres) Latest(ctx context.Context, s logger.Series) (time.Time, bool, error) {
 	var t *time.Time
 	err := p.pool.QueryRow(ctx,
-		`SELECT max(ts) FROM history WHERE resolution = $1 AND quantity = $2`,
+		`SELECT max(ts) FROM solar.history WHERE resolution = $1 AND quantity = $2`,
 		string(s.Resolution), s.Quantity).Scan(&t)
 	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 		return time.Time{}, false, err

@@ -91,7 +91,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT sum(load_wh)/1000 AS consumption FROM energy_daily WHERE day >= $__timeFrom()::date AND day <= $__timeTo()::date"
+          "rawSql": "SELECT sum(load_wh)/1000 AS consumption FROM solar.energy_daily WHERE day >= $__timeFrom()::date AND day <= $__timeTo()::date"
         }
       ],
       "options": {
@@ -144,7 +144,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT sum((pv_a_wh + pv_b_wh))/1000 AS production FROM energy_daily WHERE day >= $__timeFrom()::date AND day <= $__timeTo()::date"
+          "rawSql": "SELECT sum((pv_a_wh + pv_b_wh))/1000 AS production FROM solar.energy_daily WHERE day >= $__timeFrom()::date AND day <= $__timeTo()::date"
         }
       ],
       "options": {
@@ -197,7 +197,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT sum(grid_load_wh)/1000 AS import FROM energy_daily WHERE day >= $__timeFrom()::date AND day <= $__timeTo()::date"
+          "rawSql": "SELECT sum(grid_load_wh)/1000 AS import FROM solar.energy_daily WHERE day >= $__timeFrom()::date AND day <= $__timeTo()::date"
         }
       ],
       "options": {
@@ -250,7 +250,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT sum(grid_feed_wh)/1000 AS feed_in FROM energy_daily WHERE day >= $__timeFrom()::date AND day <= $__timeTo()::date"
+          "rawSql": "SELECT sum(grid_feed_wh)/1000 AS feed_in FROM solar.energy_daily WHERE day >= $__timeFrom()::date AND day <= $__timeTo()::date"
         }
       ],
       "options": {
@@ -303,7 +303,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT 1 - sum(grid_load_wh)/NULLIF(sum(load_wh),0) AS self_sufficiency FROM energy_daily WHERE day >= $__timeFrom()::date AND day <= $__timeTo()::date"
+          "rawSql": "SELECT 1 - sum(grid_load_wh)/NULLIF(sum(load_wh),0) AS self_sufficiency FROM solar.energy_daily WHERE day >= $__timeFrom()::date AND day <= $__timeTo()::date"
         }
       ],
       "options": {
@@ -356,7 +356,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT 1 - sum(grid_feed_wh)/NULLIF(sum((pv_a_wh + pv_b_wh)),0) AS self_consumption FROM energy_daily WHERE day >= $__timeFrom()::date AND day <= $__timeTo()::date"
+          "rawSql": "SELECT 1 - sum(grid_feed_wh)/NULLIF(sum((pv_a_wh + pv_b_wh)),0) AS self_consumption FROM solar.energy_daily WHERE day >= $__timeFrom()::date AND day <= $__timeTo()::date"
         }
       ],
       "options": {
@@ -422,7 +422,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT day::timestamp AS time, (pv_a_wh + pv_b_wh)/1000 AS \"PV production\", load_wh/1000 AS \"Consumption\", grid_load_wh/1000 AS \"Grid import\", grid_feed_wh/1000 AS \"Feed-in\" FROM energy_daily WHERE day >= $__timeFrom()::date AND day <= $__timeTo()::date ORDER BY 1"
+          "rawSql": "SELECT day::timestamp AS time, (pv_a_wh + pv_b_wh)/1000 AS \"PV production\", load_wh/1000 AS \"Consumption\", grid_load_wh/1000 AS \"Grid import\", grid_feed_wh/1000 AS \"Feed-in\" FROM solar.energy_daily WHERE day >= $__timeFrom()::date AND day <= $__timeTo()::date ORDER BY 1"
         }
       ],
       "options": {
@@ -542,7 +542,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT day::timestamp AS time, GREATEST(0, LEAST(1, 1 - grid_load_wh/NULLIF(load_wh,0))) AS \"Self-sufficiency\", GREATEST(0, LEAST(1, 1 - grid_feed_wh/NULLIF((pv_a_wh + pv_b_wh),0))) AS \"Self-consumption\" FROM energy_daily WHERE day >= $__timeFrom()::date AND day <= $__timeTo()::date ORDER BY 1"
+          "rawSql": "SELECT day::timestamp AS time, GREATEST(0, LEAST(1, 1 - grid_load_wh/NULLIF(load_wh,0))) AS \"Self-sufficiency\", GREATEST(0, LEAST(1, 1 - grid_feed_wh/NULLIF((pv_a_wh + pv_b_wh),0))) AS \"Self-consumption\" FROM solar.energy_daily WHERE day >= $__timeFrom()::date AND day <= $__timeTo()::date ORDER BY 1"
         }
       ],
       "options": {
@@ -604,7 +604,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT day::timestamp AS time, pv_a_wh/1000 AS \"String A\", pv_b_wh/1000 AS \"String B\" FROM energy_daily WHERE day >= $__timeFrom()::date AND day <= $__timeTo()::date ORDER BY 1"
+          "rawSql": "SELECT day::timestamp AS time, pv_a_wh/1000 AS \"String A\", pv_b_wh/1000 AS \"String B\" FROM solar.energy_daily WHERE day >= $__timeFrom()::date AND day <= $__timeTo()::date ORDER BY 1"
         }
       ],
       "options": {
@@ -707,7 +707,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "WITH s AS (SELECT resolution, quantity, count(*) AS n, max(ts) AS newest FROM history GROUP BY 1, 2), c AS (SELECT s.*, CASE resolution WHEN 'minutes' THEN now() - interval '1 day' WHEN 'day' THEN now() - interval '4 days' WHEN 'month' THEN date_trunc('month', now() - interval '3 days') ELSE date_trunc('year', now() - interval '3 days') END AS limit_ts FROM s) SELECT count(*) FILTER (WHERE newest < limit_ts) AS stale FROM c"
+          "rawSql": "WITH s AS (SELECT resolution, quantity, count(*) AS n, max(ts) AS newest FROM solar.history GROUP BY 1, 2), c AS (SELECT s.*, CASE resolution WHEN 'minutes' THEN now() - interval '1 day' WHEN 'day' THEN now() - interval '4 days' WHEN 'month' THEN date_trunc('month', now() - interval '3 days') ELSE date_trunc('year', now() - interval '3 days') END AS limit_ts FROM s) SELECT count(*) FILTER (WHERE newest < limit_ts) AS stale FROM c"
         }
       ],
       "options": {
@@ -771,7 +771,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "WITH s AS (SELECT resolution, quantity, count(*) AS n, max(ts) AS newest FROM history GROUP BY 1, 2), c AS (SELECT s.*, CASE resolution WHEN 'minutes' THEN now() - interval '1 day' WHEN 'day' THEN now() - interval '4 days' WHEN 'month' THEN date_trunc('month', now() - interval '3 days') ELSE date_trunc('year', now() - interval '3 days') END AS limit_ts FROM s) SELECT resolution AS \"Resolution\", quantity AS \"Series\", n AS \"Rows\", newest AS \"Newest entry\", CASE WHEN newest >= limit_ts THEN 'OK' ELSE 'STALE' END AS \"Status\" FROM c ORDER BY 1, 2"
+          "rawSql": "WITH s AS (SELECT resolution, quantity, count(*) AS n, max(ts) AS newest FROM solar.history GROUP BY 1, 2), c AS (SELECT s.*, CASE resolution WHEN 'minutes' THEN now() - interval '1 day' WHEN 'day' THEN now() - interval '4 days' WHEN 'month' THEN date_trunc('month', now() - interval '3 days') ELSE date_trunc('year', now() - interval '3 days') END AS limit_ts FROM s) SELECT resolution AS \"Resolution\", quantity AS \"Series\", n AS \"Rows\", newest AS \"Newest entry\", CASE WHEN newest >= limit_ts THEN 'OK' ELSE 'STALE' END AS \"Status\" FROM c ORDER BY 1, 2"
         }
       ],
       "options": {

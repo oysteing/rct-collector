@@ -91,7 +91,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT to_char(month, 'YYYY-MM') AS month, (pv_a_wh + pv_b_wh)/1000 AS \"PV production\", load_wh/1000 AS \"Consumption\" FROM energy_monthly ORDER BY 1"
+          "rawSql": "SELECT to_char(month, 'YYYY-MM') AS month, (pv_a_wh + pv_b_wh)/1000 AS \"PV production\", load_wh/1000 AS \"Consumption\" FROM solar.energy_monthly ORDER BY 1"
         }
       ],
       "options": {
@@ -182,7 +182,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT to_char(month, 'YYYY-MM') AS month, grid_load_wh/1000 AS \"Grid import\", grid_feed_wh/1000 AS \"Feed-in\" FROM energy_monthly ORDER BY 1"
+          "rawSql": "SELECT to_char(month, 'YYYY-MM') AS month, grid_load_wh/1000 AS \"Grid import\", grid_feed_wh/1000 AS \"Feed-in\" FROM solar.energy_monthly ORDER BY 1"
         }
       ],
       "options": {
@@ -273,7 +273,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT to_char(month, 'Mon') AS month, max((pv_a_wh + pv_b_wh)/1000) FILTER (WHERE extract(year FROM month) = extract(year FROM now()) - 0) AS \"This year\", max((pv_a_wh + pv_b_wh)/1000) FILTER (WHERE extract(year FROM month) = extract(year FROM now()) - 1) AS \"Last year\", max((pv_a_wh + pv_b_wh)/1000) FILTER (WHERE extract(year FROM month) = extract(year FROM now()) - 2) AS \"2 years ago\", max((pv_a_wh + pv_b_wh)/1000) FILTER (WHERE extract(year FROM month) = extract(year FROM now()) - 3) AS \"3 years ago\" FROM energy_monthly GROUP BY extract(month FROM month), to_char(month, 'Mon') ORDER BY extract(month FROM month)"
+          "rawSql": "SELECT to_char(month, 'Mon') AS month, max((pv_a_wh + pv_b_wh)/1000) FILTER (WHERE extract(year FROM month) = extract(year FROM now()) - 0) AS \"This year\", max((pv_a_wh + pv_b_wh)/1000) FILTER (WHERE extract(year FROM month) = extract(year FROM now()) - 1) AS \"Last year\", max((pv_a_wh + pv_b_wh)/1000) FILTER (WHERE extract(year FROM month) = extract(year FROM now()) - 2) AS \"2 years ago\", max((pv_a_wh + pv_b_wh)/1000) FILTER (WHERE extract(year FROM month) = extract(year FROM now()) - 3) AS \"3 years ago\" FROM solar.energy_monthly GROUP BY extract(month FROM month), to_char(month, 'Mon') ORDER BY extract(month FROM month)"
         }
       ],
       "options": {
@@ -333,7 +333,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT to_char(month, 'Mon') AS month, max(load_wh/1000) FILTER (WHERE extract(year FROM month) = extract(year FROM now()) - 0) AS \"This year\", max(load_wh/1000) FILTER (WHERE extract(year FROM month) = extract(year FROM now()) - 1) AS \"Last year\", max(load_wh/1000) FILTER (WHERE extract(year FROM month) = extract(year FROM now()) - 2) AS \"2 years ago\", max(load_wh/1000) FILTER (WHERE extract(year FROM month) = extract(year FROM now()) - 3) AS \"3 years ago\" FROM energy_monthly GROUP BY extract(month FROM month), to_char(month, 'Mon') ORDER BY extract(month FROM month)"
+          "rawSql": "SELECT to_char(month, 'Mon') AS month, max(load_wh/1000) FILTER (WHERE extract(year FROM month) = extract(year FROM now()) - 0) AS \"This year\", max(load_wh/1000) FILTER (WHERE extract(year FROM month) = extract(year FROM now()) - 1) AS \"Last year\", max(load_wh/1000) FILTER (WHERE extract(year FROM month) = extract(year FROM now()) - 2) AS \"2 years ago\", max(load_wh/1000) FILTER (WHERE extract(year FROM month) = extract(year FROM now()) - 3) AS \"3 years ago\" FROM solar.energy_monthly GROUP BY extract(month FROM month), to_char(month, 'Mon') ORDER BY extract(month FROM month)"
         }
       ],
       "options": {
@@ -406,7 +406,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT to_char(year, 'YYYY') || CASE WHEN year = (SELECT min(year) FROM energy_yearly) OR year = date_trunc('year', now())::date THEN ' (partial)' ELSE '' END AS year, (pv_a_wh + pv_b_wh)/1000 AS \"PV production\", load_wh/1000 AS \"Consumption\" FROM energy_yearly ORDER BY 1"
+          "rawSql": "SELECT to_char(year, 'YYYY') || CASE WHEN year = (SELECT min(year) FROM solar.energy_yearly) OR year = date_trunc('year', now())::date THEN ' (partial)' ELSE '' END AS year, (pv_a_wh + pv_b_wh)/1000 AS \"PV production\", load_wh/1000 AS \"Consumption\" FROM solar.energy_yearly ORDER BY 1"
         }
       ],
       "options": {
@@ -513,7 +513,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT to_char(year, 'YYYY') || CASE WHEN year = (SELECT min(year) FROM energy_yearly) OR year = date_trunc('year', now())::date THEN ' (partial)' ELSE '' END AS year, grid_load_wh/1000 AS \"Grid import\", grid_feed_wh/1000 AS \"Feed-in\" FROM energy_yearly ORDER BY 1"
+          "rawSql": "SELECT to_char(year, 'YYYY') || CASE WHEN year = (SELECT min(year) FROM solar.energy_yearly) OR year = date_trunc('year', now())::date THEN ' (partial)' ELSE '' END AS year, grid_load_wh/1000 AS \"Grid import\", grid_feed_wh/1000 AS \"Feed-in\" FROM solar.energy_yearly ORDER BY 1"
         }
       ],
       "options": {
@@ -633,7 +633,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT to_char(month, 'YYYY-MM') AS month, pv_a_wh/1000 AS \"String A\", pv_b_wh/1000 AS \"String B\" FROM energy_monthly ORDER BY 1"
+          "rawSql": "SELECT to_char(month, 'YYYY-MM') AS month, pv_a_wh/1000 AS \"String A\", pv_b_wh/1000 AS \"String B\" FROM solar.energy_monthly ORDER BY 1"
         }
       ],
       "options": {
